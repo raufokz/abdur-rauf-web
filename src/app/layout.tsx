@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Caveat, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
 import { FloatingActions } from "@/components/FloatingActions";
@@ -16,12 +16,57 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", preload: false });
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", preload: false });
 
+const NAME = "Abdur Rauf";
+const ROLE = "Web Developer & Designer";
+// Only the real production site may be indexed: preview links and the local site must not be.
+const INDEXABLE = process.env.VERCEL_ENV === "production";
+const FALLBACK_DESCRIPTION =
+  "Portfolio of Abdur Rauf, a web developer and designer building fast, accessible websites and web apps with Next.js, TypeScript and modern tooling.";
+
+/** Browser chrome colours, matching the light and dark page backgrounds. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#141311" },
+  ],
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
+  const name = settings?.name || NAME;
+  const title = settings?.seo?.title ?? `${NAME} — ${ROLE}`;
+  const description = settings?.seo?.description ?? FALLBACK_DESCRIPTION;
   return {
     metadataBase: new URL(siteUrl),
-    title: settings?.seo?.title ?? "Abdur Rauf",
-    description: settings?.seo?.description ?? undefined,
+    title,
+    description,
+    applicationName: name,
+    authors: [{ name, url: siteUrl }],
+    creator: name,
+    publisher: name,
+    category: "technology",
+    referrer: "strict-origin-when-cross-origin",
+    formatDetection: { email: false, address: false, telephone: false },
+    alternates: { canonical: siteUrl },
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, title: name, statusBarStyle: "default" },
+    robots: INDEXABLE
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        }
+      : { index: false, follow: false },
   };
 }
 

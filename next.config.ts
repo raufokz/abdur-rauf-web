@@ -15,7 +15,8 @@ function oldAddresses() {
       to(`${base}/404.html`, "/"),
       to(`${base}/assets/doc/pdf/AbdurRauf.pdf`, "/cv.pdf"),
       to(`${base}/:path+/index.html`, "/:path+"),
-      to(`${base}/:file([^/]+)\\.html`, "/:file"),
+      // The Search Console file must be served as-is, not redirected to an extension-less address.
+      to(`${base}/:file((?!google156a72109c699b4f)[^/]+)\\.html`, `${base}/:file`),
       to(`${base}/:path+/:file([^/]+)\\.html`, "/:path+/:file"),
     ]),
     to("/Abdur-Rauf", "/"),
@@ -32,13 +33,13 @@ function oldAddresses() {
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://scripts.clarity.ms https://challenges.cloudflare.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://cdn.sanity.io https://www.googletagmanager.com https://*.google-analytics.com",
+  "img-src 'self' data: blob: https://cdn.sanity.io https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://c.bing.com",
   "media-src 'self' https://cdn.sanity.io",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-  "frame-src https://challenges.cloudflare.com",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://stats.g.doubleclick.net https://*.clarity.ms https://c.bing.com",
+  "frame-src https://challenges.cloudflare.com https://www.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
