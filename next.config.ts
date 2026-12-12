@@ -52,7 +52,14 @@ const config: NextConfig = {
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
-  images: { remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }] },
+  images: {
+    // Vercel's image optimizer answers 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED) on this plan,
+    // which left every picture broken. Sanity already serves right-sized, auto-format images,
+    // so serve those URLs directly and skip the optimizer.
+    unoptimized: true,
+    // Kept so `next/image` still accepts the Sanity hostname if the optimizer is ever turned back on.
+    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
+  },
   async redirects() {
     return [...oldAddresses(), ...(studioUrl ? [{ source: "/studio", destination: studioUrl, permanent: false }] : [])];
   },

@@ -90,7 +90,13 @@ export function DotPortrait({ children }: { children: ReactNode }) {
       if (signal.aborted || !width) return;
       el.width = width * scale;
       el.height = el.clientHeight * scale;
-      dots = dotsFrom(img, el.width, el.height, scale);
+      try {
+        dots = dotsFrom(img, el.width, el.height, scale);
+      } catch {
+        // The picture comes from another origin without CORS, so its pixels cannot be read.
+        // Keep the plain photograph instead of breaking the hero.
+        return;
+      }
       if (isStill()) for (const d of dots) Object.assign(d, { x: d.homeX, y: d.homeY, delay: -1 });
       began = performance.now();
       setReady(true);

@@ -35,30 +35,69 @@ const PROJECT_FILTERS = [
 const TONES: Record<string, string> = { orange: "bg-accent-soft", grey: "bg-tile", mint: "bg-mint", yellow: "bg-yellow" };
 
 async function Hero({ section, home }: { section: Of<"heroSection">; home?: boolean }) {
-  const promote = home ? (await getSettings())?.recruiterButton?.href : null;
+  const settings = await getSettings();
+  const promote = home ? settings?.recruiterButton?.href : null;
   const dots = section.imageStyle === "dots";
-  const picture = <Picture image={section.image} width={900} sizes="(min-width: 1024px) 420px, 100vw" preload className={dots ? "aspect-[4/5] w-full object-cover" : "drift studio-card aspect-square rotate-2 object-cover p-3"} />;
+  // Editors can set trust points per page; on the home page fall back to the site-wide list.
+  const trustPoints = section.trustPoints?.length ? section.trustPoints : home ? settings?.serviceTrustPoints : null;
+  const availability = settings?.showAvailability ? settings.availability : null;
+  const location = settings?.location;
+  const picture = (
+    <Picture
+      image={section.image}
+      width={900}
+      sizes="(min-width: 1024px) 420px, 100vw"
+      preload
+      className={dots ? "aspect-[4/5] w-full object-cover" : "drift studio-card aspect-square rotate-2 object-cover p-3"}
+    />
+  );
   return (
-    <div className={section.image ? "grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]" : "max-w-4xl"}>
+    <div className={section.image ? "grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]" : "max-w-4xl"}>
       <div>
+        {(availability || location) && (
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+            {availability && (
+              <span className="status-pill">
+                <span className="status-dot" aria-hidden="true" />
+                {availability}
+              </span>
+            )}
+            {location && <span className="status-meta">{location}</span>}
+          </div>
+        )}
         {home && <Audience />}
         <Heading {...section} as="h1" />
-        {section.typedPhrases && <p className="mt-4 text-lg">I&apos;m a <Typed phrases={section.typedPhrases} /></p>}
+        {section.typedPhrases && <p className="mt-5 text-lg">I&apos;m a <Typed phrases={section.typedPhrases} /></p>}
         <Buttons buttons={section.buttons} promote={promote} />
-        {section.trustPoints && (
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-            {section.trustPoints.map((t) => <li key={t}>✓ {t}</li>)}
+        {trustPoints && trustPoints.length > 0 && (
+          <ul className="mt-7 flex flex-wrap gap-2">
+            {trustPoints.map((t) => (
+              <li key={t} className="trust-chip"><span aria-hidden="true">✓</span>{t}</li>
+            ))}
           </ul>
         )}
+        {home && (
+          <a href="#work" className="scroll-cue mt-9 hidden w-fit items-center gap-3 text-sm text-muted lg:flex">
+            <span className="scroll-mouse" aria-hidden="true" />
+            Scroll to explore the work
+          </a>
+        )}
       </div>
-      {dots && section.image ? (
-        <div className="relative mx-auto w-full max-w-md">
-          <DotPortrait>{picture}</DotPortrait>
-          {section.floatingLabels?.map((label) => <span key={label} className="floating-label" aria-hidden="true">{label}</span>)}
+      {section.image ? (
+        <div className="hero-portrait relative mx-auto w-full max-w-md">
+          {dots && <div className="hero-grid" aria-hidden="true" />}
+          {dots ? (
+            <>
+              <DotPortrait>{picture}</DotPortrait>
+              {section.floatingLabels?.map((label) => (
+                <span key={label} className="floating-label" aria-hidden="true">{label}</span>
+              ))}
+            </>
+          ) : (
+            picture
+          )}
         </div>
-      ) : (
-        picture
-      )}
+      ) : null}
     </div>
   );
 }
