@@ -1,0 +1,12 @@
+node_modules
+.next
+.seed
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+/public/_fixture
+/test-results
+/playwright-report
+/.lighthouseci

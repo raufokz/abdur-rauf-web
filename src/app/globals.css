@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #fbfaf7;
+  --color-tile: #f2f0ea;
+  --color-ink: #111111;
+  --color-ink-2: #2a2a2a;
+  --color-muted: #66635c;
+  /* Was #a9a59c, which is too faint to read. This passes for large headings. */
+  --color-soft: #7d796f;
+  --color-line: #e6e2d9;
+  --color-accent: #ff5b24;
+  /* Orange dark enough for normal-size text on the page background. */
+  --color-accent-ink: #bd3a0b;
+  --color-accent-soft: #ffe4d8;
+  --color-green: #12a366;
+  --color-yellow: #fff1b8;
+  --color-mint: #dcf5e8;
+  /* Cards, buttons and fields. */
+  --color-card: #ffffff;
+  /* Outlines and the hard shadow under cards and buttons. */
+  --color-edge: #111111;
+  /* Always dark: footer, code, the dark buttons. */
+  --color-night: #111111;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
+  --radius-card: 22px;
+  --container-wrap: 1180px;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Dark theme: follows the device unless the visitor picked one with the button in the header. */
+@layer base {
+  :root { color-scheme: light; }
+  :root[data-theme="dark"], .sheet {
+    color-scheme: dark;
+    --color-bg: #141311;
+    --color-tile: #1f1e1b;
+    --color-card: #1b1a17;
+    --color-edge: #77726a;
+    --color-ink: #f3f1ea;
+    --color-ink-2: #dedbd2;
+    --color-muted: #b2aea4;
+    --color-soft: #9c978c;
+    --color-line: #36342f;
+    --color-accent-ink: #ff8a5c;
+    --color-accent-soft: #3b2319;
+    --color-yellow: #36301a;
+    --color-mint: #173022;
+    --color-night: #0b0b0a;
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.05; font-weight: 750; text-wrap: balance; }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid var(--color-accent-ink); outline-offset: 3px; border-radius: 8px; }
+  .site-footer :focus-visible { outline-color: var(--color-accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: var(--container-wrap); margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
+  .section { padding-block: clamp(36px, 5vw, 60px); }
+  .kicker { display: block; font: 500 12.5px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 18px; }
+  .soft { color: var(--color-soft); }
+  .studio-card { background: var(--color-card); border: 1.5px solid var(--color-edge); border-radius: var(--radius-card); box-shadow: 0 5px 0 var(--color-edge); }
+  .pill { background: color-mix(in srgb, var(--color-card) 90%, transparent); backdrop-filter: blur(14px); border: 1.5px solid var(--color-edge); border-radius: 999px; box-shadow: 0 3px 0 var(--color-edge); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 11px 24px; border: 1.5px solid var(--color-edge); border-radius: 999px; background: var(--color-card); color: var(--color-ink); font-weight: 600; font-size: 15px; text-decoration: none; box-shadow: 0 3px 0 var(--color-edge); transition: transform 0.2s var(--ease-out-soft), box-shadow 0.2s var(--ease-out-soft); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--color-edge); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-edge); }
+  /* Black on orange: white on this orange is too low in contrast. Same in the dark theme. */
+  .btn-accent { background: var(--color-accent); color: #111; }
+  .btn-ink { background: var(--color-ink); color: var(--color-bg); }
+  .btn-whatsapp { background: #25d366; color: #111; }
+
+  .nav-link { display: block; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
+  .nav-link:hover { background: var(--color-tile); }
+  .nav-link[aria-current="page"] { background: var(--color-ink); color: var(--color-bg); }
+
+  .mega { position: absolute; top: 100%; left: 50%; width: min(680px, 90vw); translate: -50% 0; padding-top: 14px; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
+  .has-mega:hover .mega, .has-mega:focus-within .mega { opacity: 1; visibility: visible; }
+}
+
+@layer components {
+  .section-tight { padding-block: 20px; }
+  .field { width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 14px; border: 1.5px solid var(--color-muted); border-radius: 12px; background: var(--color-card); color: var(--color-ink); font-size: 16px; font-weight: 400; }
+  .label { display: block; font-size: 14px; font-weight: 600; }
+  .filter { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--color-ink); border-radius: 999px; background: var(--color-card); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .filter:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--color-ink); color: var(--color-bg); }
+  /* Two-step forms: before JavaScript runs, both steps and no step buttons. */
+  form:not([data-step-current]) .js-only { display: none !important; }
+  form[data-step-current="1"] fieldset[data-step="2"], form[data-step-current="2"] fieldset[data-step="1"] { display: none !important; }
+  fieldset[data-step] legend { float: left; }
+  .note { border-left: 3px solid var(--color-accent); padding-left: 14px; font-size: 14px; color: var(--color-muted); }
+
+  /* Long text written in Studio. */
+  .prose > * + * { margin-top: 1em; }
+  .prose h2 { margin-top: 1.8em; font-size: clamp(24px, 2.6vw, 34px); }
+  .prose > h2:first-child { margin-top: 0; }
+  .prose h3 { margin-top: 1.5em; font-size: 21px; }
+  .prose ul, .prose ol { padding-left: 1.4em; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose li::marker { color: var(--color-accent-ink); }
+  .prose a { text-decoration: underline; text-underline-offset: 3px; }
+  .prose blockquote { border-left: 3px solid var(--color-ink); padding-left: 16px; font-style: italic; }
+  .prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-tile); padding: 2px 6px; border-radius: 6px; }
+  .prose figure img { width: auto; max-height: 560px; }
+  .prose figcaption { margin-top: 8px; font-size: 14px; color: var(--color-muted); }
+  .prose table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .prose th, .prose td { padding: 10px 12px; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .spec-grid > div { border: 1px solid var(--color-line); border-radius: 14px; padding: 14px 16px; background: var(--color-card); }
+  .spec-grid dt { font: 500 12px/1.4 var(--font-mono); text-transform: uppercase; color: var(--color-muted); }
+}
+
+/* Interactive parts. Anything that moves is inside the two guards at the end. */
+@layer components {
+  .studio-card { --glow: radial-gradient(260px at var(--mx, 50%) var(--my, 50%), rgb(255 91 36 / 0.1), transparent); }
+  @media (hover: hover) { .studio-card:hover { background-image: var(--glow); } }
+
+  .progress { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+  .caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: var(--color-accent); vertical-align: -0.15em; }
+  .spark { position: fixed; z-index: 70; pointer-events: none; font-style: normal; color: var(--color-accent); animation: spark 0.8s ease-out forwards; }
+
+  .marquee { overflow: hidden; margin-inline: calc(50% - 50vw); padding-block: 6px; }
+  .marquee > div { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+  .marquee ul { display: flex; gap: 12px; padding-right: 12px; }
+  .marquee:hover > div { animation-play-state: paused; }
+
+  .polaroids > li { transition: rotate 0.3s var(--ease-spring), translate 0.3s var(--ease-spring); }
+  .polaroids > li:nth-child(odd) { rotate: -2deg; }
+  .polaroids > li:nth-child(even) { rotate: 2deg; }
+  .polaroids > li:is(:hover, :focus-within) { rotate: 0deg; translate: 0 -4px; }
+  .lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: rgb(17 17 17 / 0.94); color: #fff; }
+  .lightbox[open] { display: grid; place-items: center; }
+  .lightbox img { width: auto; max-width: 86vw; max-height: 80dvh; border-radius: 12px; }
+  .lightbox figcaption { margin-top: 12px; text-align: center; }
+  .lightbox .btn { position: absolute; min-width: 48px; padding: 8px; font-size: 22px; }
+  .lightbox :focus-visible { outline-color: var(--color-accent); }
+
+  .flip { display: block; width: 100%; height: 100%; min-height: 170px; text-align: left; perspective: 1000px; cursor: pointer; }
+  .flip-inner { display: grid; height: 100%; transform-style: preserve-3d; transition: transform 0.6s var(--ease-out-soft); }
+  .flip-inner > span { grid-area: 1 / 1; display: flex; justify-content: center; flex-direction: column; padding: 24px; backface-visibility: hidden; }
+  .flip-back { transform: rotateY(180deg); }
+  .flip[aria-pressed="true"] .flip-inner { transform: rotateY(180deg); }
+  @media (hover: hover) { .flip:hover .flip-inner { transform: rotateY(180deg); } }
+
+  .slider { display: grid; grid-auto-flow: column; grid-auto-columns: min(360px, 84vw); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 10px; scrollbar-width: none; }
+  .slider > li { scroll-snap-align: start; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .hold { position: relative; overflow: hidden; min-width: 260px; min-height: 64px; font-size: 18px; touch-action: manipulation; user-select: none; }
+  .hold::before { content: ""; position: absolute; inset: 0; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .hold[data-state="holding"]::before { transform: scaleX(1); transition: transform 1.4s linear; }
+  .hold[data-state="done"]::before { transform: none; background: var(--color-mint); }
+  .hold > span { position: relative; }
+
+  .arena { position: relative; min-height: 380px; overflow: hidden; border: 1.5px solid var(--color-ink); border-radius: 16px; background: var(--color-card); touch-action: manipulation; }
+  .bubble { position: absolute; display: grid; place-items: center; width: 56px; height: 56px; font-size: 32px; cursor: pointer; user-select: none; }
+  .bubble.falling { top: -60px; animation: fall linear forwards; }
+
+  .desk { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; min-height: 360px; padding: 20px; border: 1.5px dashed var(--color-ink); border-radius: var(--radius-card); background: var(--color-tile); }
+  .desk-chip { min-height: 44px; cursor: grab; touch-action: none; transition: translate 0.3s var(--ease-out-soft), rotate 0.3s var(--ease-out-soft); }
+  .desk-chip:active { cursor: grabbing; z-index: 1; transition: none; }
+
+  .dot-portrait { position: relative; }
+  .dot-portrait > canvas { color: var(--color-ink); position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Dark theme: dark dots on a soft light glow, so the portrait does not turn into a negative. */
+  :root[data-theme="dark"] .dot-portrait { background: radial-gradient(closest-side, #efe9dc 55%, rgb(239 233 220 / 0) 100%); }
+  :root[data-theme="dark"] .dot-portrait > canvas { color: #141311; }
+  .dot-portrait > img { border-radius: var(--radius-card); transition: opacity 0.5s; }
+  .dot-portrait[data-ready="true"] > img { opacity: 0; }
+  .floating-label { position: absolute; padding: 4px 10px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-card); font: 500 12px/1.4 var(--font-mono); color: var(--color-muted); pointer-events: none; }
+  .floating-label:nth-of-type(1) { top: 8%; left: 0; }
+  .floating-label:nth-of-type(2) { top: 46%; left: -4%; }
+  .floating-label:nth-of-type(3) { bottom: 10%; left: 2%; }
+  .floating-label:nth-of-type(4) { top: 4%; right: 4%; }
+  .floating-label:nth-of-type(5) { top: 30%; right: -4%; }
+  .floating-label:nth-of-type(6) { bottom: 24%; right: -2%; }
+  .floating-label:nth-of-type(7) { bottom: 2%; right: 4%; }
+  @media (max-width: 640px) { .floating-label { display: none; } }
+
+  .timeline { position: relative; }
+  .timeline::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--color-ink); transform-origin: top; }
+
+  .wiggle { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+}
+
+/* Phase 5: depth and polish. */
+@layer components {
+  /* Dark sheet for the contact block at the end of a page; the footer continues it. */
+  .sheet { background: var(--color-night); color: var(--color-ink); border-radius: 36px 36px 0 0; margin-top: 40px; padding-bottom: 80px; }
+  main:has(> .sheet:last-child) + footer { margin-top: 0 !important; border-radius: 0 !important; }
+
+  /* Header and hero buttons for "I'm here as". */
+  :root:not([data-audience="recruiter"]) [data-for="recruiter"], :root[data-audience="recruiter"] [data-for="realtor"] { display: none !important; }
+  [data-promote] { order: 0; }
+  :root[data-audience="recruiter"] [data-hero] [data-promote] { order: -1; background: var(--color-accent); color: #111; }
+
+  /* Paper texture over the whole page. */
+  body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.05; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Tape on the polaroids. */
+  .polaroids figure { position: relative; }
+  .polaroids figure::before { content: ""; position: absolute; top: -10px; left: 50%; z-index: 1; width: 64px; height: 20px; translate: -50% 0; rotate: -4deg; background: color-mix(in srgb, var(--color-yellow) 80%, transparent); border: 1px solid var(--color-line); }
+
+  /* The scrolling words run as a slightly tilted band. */
+  /* skewY tilts the band without making it wider than the screen. */
+  .marquee { transform: skewY(-1.2deg); background: var(--color-accent); padding-block: 12px; }
+  .marquee ul { transform: skewY(1.2deg); }
+  .marquee .pill { box-shadow: none; }
+
+  /* Groups of tasks slide over each other while scrolling, on wide screens. */
+  @media (min-width: 1024px) {
+    .stack-cards { display: block; max-width: 760px; }
+    .stack-cards > * { position: sticky; top: 112px; margin-bottom: 28px; }
+    .stack-cards > :nth-child(2) { top: 128px; }
+    .stack-cards > :nth-child(3) { top: 144px; }
+    .stack-cards > :nth-child(4) { top: 160px; }
+  }
+
+  /* Links under headings in long texts. */
+  .heading-link { margin-left: 6px; font-size: 0.7em; color: var(--color-muted); text-decoration: none; opacity: 0; transition: opacity 0.2s; }
+  .group:hover .heading-link, .heading-link:focus-visible { opacity: 1; }
+  @media (hover: none) { .heading-link { opacity: 1; } }
+
+  /* Links in long text get an underline that grows on hover. */
+  .prose a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.3s var(--ease-out-soft); }
+  .prose a:hover { background-size: 100% 2px; }
+
+  /* The WhatsApp button pulses once in a while, and steps aside for the footer. */
+  .wa-float { transition: opacity 0.3s, translate 0.3s; }
+  .wa-float::after { content: ""; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border: 2px solid var(--color-bg); border-radius: 50%; background: var(--color-accent); animation: pulse 3s ease-out infinite; }
+  :root[data-footer="in"] .wa-float { opacity: 0; translate: 0 12px; pointer-events: none; }
+}
+
+@keyframes pulse { 0%, 70% { box-shadow: 0 0 0 0 rgb(255 91 36 / 0.6); } 100% { box-shadow: 0 0 0 12px rgb(255 91 36 / 0); } }
+@keyframes rise { from { translate: 0 18px; } }
+
+@keyframes spark { to { opacity: 0; transform: translate(var(--dx), 28px) scale(0.4); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes fall { to { top: 100%; } }
+@keyframes wiggle { 0%, 70%, 100% { rotate: 0deg; } 78% { rotate: -14deg; } 86% { rotate: 12deg; } 94% { rotate: -6deg; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes drift { from { translate: 0 22px; } to { translate: 0 -22px; } }
+@keyframes lit { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Linked to scrolling, without JavaScript. Browsers that cannot do this show the finished state. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) [data-hero] :is(h1, h1 + p, .kicker, .btn, .dot-portrait, img) { animation: rise 0.7s var(--ease-out-soft) both; }
+  html:not([data-motion="off"]) [data-hero] :is(h1 + p, .btn) { animation-delay: 0.12s; }
+  html:not([data-motion="off"]) [data-hero] :is(.dot-portrait, img) { animation-delay: 0.2s; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) {
+      .progress { animation: grow-x linear; animation-timeline: scroll(root); }
+      /* Hero intro. Only movement, no fading, so the text counts as shown at once. */
+      .drift { animation: drift linear both; animation-timeline: view(); }
+      .timeline { view-timeline: --timeline block; view-timeline-inset: 60% 40%; }
+      .timeline::before { animation: grow-y linear both; animation-timeline: --timeline; }
+      .lit p > span { background: linear-gradient(90deg, var(--color-ink) 50%, var(--color-soft) 50%) 100% 0 / 200% 100%; background-clip: text; color: transparent; animation: lit linear both; animation-timeline: view(); animation-range: entry 20% cover 60%; }
+    }
+  }
+}
+
+/* The "Pause animations" button, and devices set to reduced motion (see the base layer too). */
+html[data-motion="off"] {
+  .marquee > div, .wiggle, .wa-float::after { animation: none; }
+  .marquee > div, .marquee ul { width: auto; flex-wrap: wrap; justify-content: center; }
+  .marquee ul[aria-hidden] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee > div, .wiggle, .wa-float::after { animation: none; }
+  .marquee > div, .marquee ul { width: auto; flex-wrap: wrap; justify-content: center; }
+  .marquee ul[aria-hidden] { display: none; }
+}
+
+/* Printing, for example the CV page: only the content. */
+@media print {
+  header, footer, dialog, .progress, .wa-float, [data-particles], .fixed, body::after, nav[aria-label="Breadcrumb"] { display: none !important; }
+  body { background: #fff; color: #000; }
+  .studio-card { box-shadow: none; border-color: #999; }
+  a { text-decoration: underline; }
+}

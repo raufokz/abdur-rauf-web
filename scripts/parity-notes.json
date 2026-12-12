@@ -1,0 +1,12 @@
+{
+  "/": "Old page repeated its scrolling words. Made-up figures in the process examples were left out.",
+  "/hire-me": "Decorative numbers and labels dropped.",
+  "/realtor-website-demo": "Two search boxes that did nothing on the old page were dropped or made to work.",
+  "/pricing": "The old site described the plans slightly differently here and on the homepage. Both now use the homepage wording.",
+  "/blog": "Added the topic filter.",
+  "/contact": "The old page listed phone and email twice.",
+  "/case-studies/domestic-real-estate": "Removed unfinished notes the old page showed to visitors (see open-questions.md).",
+  "/case-studies/iproply": "Removed unfinished notes the old page showed to visitors (see open-questions.md).",
+  "/case-studies/omnireferral": "Removed unfinished notes the old page showed to visitors (see open-questions.md).",
+  "/about": "Adds instructions for screen reader and keyboard users (game, desk, typed words)."
+}
