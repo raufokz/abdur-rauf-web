@@ -4,6 +4,7 @@ import { Article, LinkList, SideCard, Updated } from "@/components/Article";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
 import { RichText } from "@/components/RichText";
+import { isHiddenCaseStudy } from "@/lib/hidden";
 import { breadcrumb, creativeWork, graph, webPage } from "@/lib/jsonld";
 import { redirectOrNotFound, slugsOf } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -17,6 +18,7 @@ export const generateStaticParams = () => slugsOf("caseStudy");
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  if (isHiddenCaseStudy(slug)) return {};
   const c = await getStudy(slug);
   return c ? pageMetadata({ seo: c.seo, path: `/case-studies/${slug}`, title: c.title, description: c.excerpt }) : {};
 }
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CaseStudyPage({ params }: Props) {
   const { slug } = await params;
   const path = `/case-studies/${slug}`;
+  if (isHiddenCaseStudy(slug)) await redirectOrNotFound(path);
   const c = (await getStudy(slug)) ?? (await redirectOrNotFound(path));
   const name = c.cardTitle ?? c.title;
   const crumbs = [{ name: "Home", path: "/" }, { name: "Case studies", path: "/case-studies" }, { name, path }];

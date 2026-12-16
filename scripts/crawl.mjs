@@ -12,6 +12,11 @@ if (!base) throw new Error("Give the address of the running site, for example ht
 const routes = JSON.parse(readFileSync(join(REPO, "docs/sanity-export/routes.json"), "utf8"));
 /** Pages whose text differs on purpose. */
 const EXPLAINED = JSON.parse(readFileSync(join(import.meta.dirname, "parity-notes.json"), "utf8"));
+// Case studies we no longer publish, read from the same list the site hides with (web/src/lib/hidden-case-studies.json).
+const HIDDEN = new Set(
+  JSON.parse(readFileSync(join(import.meta.dirname, "..", "src", "lib", "hidden-case-studies.json"), "utf8")).map((slug) => `/case-studies/${slug}`),
+);
+const hidden = (to) => HIDDEN.has(to);
 const problems = [];
 const check = (ok, message) => ok || problems.push(message);
 
@@ -30,7 +35,7 @@ async function visit(path) {
 // ---------- 1. every old address reaches its new page in one hop ----------
 let addresses = 0;
 for (const { file, to } of routes) {
-  if (!to) continue;
+  if (!to || hidden(to)) continue;
   const plain = file.replace(/(^|\/)index\.html$/, "$1");
   const forms = plain === file ? [file] : [file, plain, plain.replace(/\/$/, "")];
   for (const form of forms.flatMap((f) => [`/${f}`, `/Abdur-Rauf/${f}`])) {
@@ -52,7 +57,7 @@ const words = (html) => {
   // A space between elements, so that "<b>a</b><b>b</b>" counts as two words.
   return parse(main.innerHTML.replace(/</g, " <")).text.split(/\s+/).filter(Boolean).length;
 };
-const live = routes.filter((r) => r.to && !r.legacy);
+const live = routes.filter((r) => r.to && !r.legacy && !hidden(r.to));
 const rows = [];
 const titles = new Map();
 const links = new Map();

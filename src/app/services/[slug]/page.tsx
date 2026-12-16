@@ -8,6 +8,7 @@ import { headingsOf, RichText } from "@/components/RichText";
 import { FaqList } from "@/components/Section";
 import { getSettings } from "@/components/settings";
 import { SmartLink } from "@/components/SmartLink";
+import { isHiddenCaseStudyPath } from "@/lib/hidden";
 import { breadcrumb, faqPage, graph, service as serviceNode, webPage } from "@/lib/jsonld";
 import { redirectOrNotFound, slugsOf } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -39,6 +40,7 @@ export default async function ServicePage({ params }: Props) {
     ...(s.steps?.length ? [{ id: "process", title: "How it works" }] : []),
     ...(s.faqs?.length ? [{ id: "faq", title: "FAQ" }] : []),
   ];
+  const related = (s.relatedLinks ?? []).filter((l) => !isHiddenCaseStudyPath(l.href));
 
   return (
     <>
@@ -90,9 +92,9 @@ export default async function ServicePage({ params }: Props) {
                 <LinkList links={toc.map((t) => ({ key: t.id, href: `#${t.id}`, label: t.title }))} />
               </SideCard>
             )}
-            {s.relatedLinks?.length ? (
+            {related.length ? (
               <SideCard title="Related">
-                <LinkList links={s.relatedLinks.map((l) => ({ key: l._key, href: l.href ?? "/", label: l.label }))} />
+                <LinkList links={related.map((l) => ({ key: l._key, href: l.href ?? "/", label: l.label }))} />
               </SideCard>
             ) : null}
             {realtor && <TrialCard />}

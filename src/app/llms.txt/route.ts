@@ -1,4 +1,5 @@
 import { getSettings } from "@/components/settings";
+import { isHiddenCaseStudy } from "@/lib/hidden";
 import { getIndex } from "@/lib/pages";
 import { absolute, pathOf, titleOf } from "@/lib/site";
 
@@ -8,7 +9,7 @@ export const revalidate = 3600;
 /** A plain-text summary of the site for AI assistants. */
 export async function GET() {
   const [settings, index] = await Promise.all([getSettings(), getIndex()]);
-  const pages = index.filter((d) => !d.hidden);
+  const pages = index.filter((d) => !d.hidden && !(d._type === "caseStudy" && isHiddenCaseStudy(d.slug)));
   const list = (docs: typeof pages) =>
     docs.map((d) => `- [${titleOf(d)}](${absolute(pathOf(d))})${d.text ? `: ${d.text}` : ""}`).join("\n");
   const of = (...types: string[]) => pages.filter((d) => types.includes(d._type));

@@ -3,8 +3,18 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   "/", "/about", "/contact", "/pricing", "/projects", "/services", "/for-realtors", "/hire-me", "/realtor-website-demo",
-  "/services/realtor-website-design", "/blog", "/privacy", "/no-such-page", "/blog/real-estate-seo-checklist", "/case-studies/omnireferral", "/for/houston-realtors",
+  "/services/realtor-website-design", "/blog", "/privacy", "/no-such-page", "/blog/real-estate-seo-checklist", "/for/houston-realtors",
 ];
+
+// Hidden case studies (src/lib/hidden-case-studies.json) must not be reachable.
+const HIDDEN = ["/case-studies/omnireferral", "/case-studies/iproply", "/case-studies/domestic-real-estate"];
+
+test("hidden case studies are gone", async ({ page }) => {
+  for (const path of HIDDEN) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+  }
+});
 
 for (const path of PAGES) for (const theme of ["light", "dark"] as const) {
   test(`${path} (${theme}): accessible, no errors, no sideways scroll`, async ({ page }) => {

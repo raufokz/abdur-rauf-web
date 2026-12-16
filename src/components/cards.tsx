@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isHiddenCaseStudy } from "@/lib/hidden";
 import { Picture } from "./Picture";
 import { SmartLink } from "./SmartLink";
 import type { ImageValue } from "@/sanity/image";
@@ -83,17 +84,21 @@ export function ProjectCard({ project: p }: { project: Project }) {
 }
 
 type Study = { _id: string; title: Text; cardTitle: Text; kicker: Text; excerpt: Text; image: ImageValue; slug: Text };
-export const StudyGrid = ({ studies }: { studies: (Study | null)[] }) => (
-  <Grid>
-    {studies.map(
-      (s) =>
-        s && (
-          <li key={s._id}>
-            <MediaCard image={s.image} title={s.cardTitle ?? s.title} label={s.kicker} text={s.excerpt} href={`/case-studies/${s.slug}`} contain={s.image?.alt?.includes("logo") || s.slug === "domestic-real-estate"}>
-              <span className="mt-auto pt-4 text-sm font-semibold text-accent-ink" aria-hidden="true">Read case study →</span>
-            </MediaCard>
-          </li>
-        ),
-    )}
-  </Grid>
-);
+export const StudyGrid = ({ studies }: { studies: (Study | null)[] }) => {
+  const visible = studies.filter((s) => s && !isHiddenCaseStudy(s.slug));
+  if (!visible.length) return null;
+  return (
+    <Grid>
+      {visible.map(
+        (s) =>
+          s && (
+            <li key={s._id}>
+              <MediaCard image={s.image} title={s.cardTitle ?? s.title} label={s.kicker} text={s.excerpt} href={`/case-studies/${s.slug}`} contain={s.image?.alt?.includes("logo")}>
+                <span className="mt-auto pt-4 text-sm font-semibold text-accent-ink" aria-hidden="true">Read case study →</span>
+              </MediaCard>
+            </li>
+          ),
+      )}
+    </Grid>
+  );
+};

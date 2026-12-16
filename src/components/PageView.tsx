@@ -1,4 +1,5 @@
 import { blog, breadcrumb, business, faqPage, graph, itemList, person, webPage, website, type Crumb } from "@/lib/jsonld";
+import { isHiddenCaseStudy, isHiddenProject } from "@/lib/hidden";
 import { getIndex } from "@/lib/pages";
 import { pathOf } from "@/lib/site";
 import type { Seo } from "@/sanity/types";
@@ -23,13 +24,15 @@ type Listed = { name: string | null | undefined; path: string }[];
 function listed(s: Section): Listed {
   switch (s._type) {
     case "projectsSection":
-      return s.all.map((p) => ({ name: p.name, path: p.href ?? "/projects" }));
+      return s.all.filter((p) => !isHiddenProject(p)).map((p) => ({ name: p.name, path: p.href ?? "/projects" }));
     case "postsSection":
       return s.all.map((p) => ({ name: p.title, path: `/blog/${p.slug}` }));
     case "servicesSection":
       return s.category ? (s.list ?? []).flatMap((x) => (x ? [{ name: x.name, path: `/services/${x.slug}` }] : [])) : [];
     case "caseStudiesSection":
-      return s.caseStudies?.length ? [] : (s.list ?? []).flatMap((x) => (x ? [{ name: x.title, path: `/case-studies/${x.slug}` }] : []));
+      return s.caseStudies?.length
+        ? []
+        : (s.list ?? []).flatMap((x) => (x && !isHiddenCaseStudy(x.slug) ? [{ name: x.title, path: `/case-studies/${x.slug}` }] : []));
     default:
       return [];
   }
