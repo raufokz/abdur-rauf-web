@@ -1,5 +1,6 @@
 import dynamic from "next/dynamic";
 import { toPlainText, type PortableTextBlock } from "next-sanity";
+import { isHiddenCaseStudy, isHiddenProject } from "@/lib/hidden";
 import type { PAGE_QUERY_RESULT } from "@/sanity/types";
 import { Grid, InfoCard, PostCard, PostGrid, ProjectCard, ServiceGrid, StudyGrid } from "./cards";
 import { FilterList } from "./FilterList";
@@ -103,7 +104,7 @@ async function Hero({ section, home }: { section: Of<"heroSection">; home?: bool
 }
 
 function Projects({ section }: { section: Of<"projectsSection"> }) {
-  const picked = section.picked?.filter((p) => p !== null);
+  const picked = section.picked?.filter((p) => p !== null && !isHiddenProject(p));
   if (picked?.length) {
     return (
       <>
@@ -112,7 +113,7 @@ function Projects({ section }: { section: Of<"projectsSection"> }) {
       </>
     );
   }
-  const all = [...section.all].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
+  const all = [...section.all].filter((p) => !isHiddenProject(p)).sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
   return (
     <FilterList
       param="filter"
@@ -260,7 +261,7 @@ function Body({ section }: { section: Section }) {
     case "projectsSection":
       return <Projects section={section} />;
     case "featuredProjectSection":
-      return section.project && <div className="max-w-md"><ProjectCard project={section.project} /></div>;
+      return section.project && !isHiddenProject(section.project) ? <div className="max-w-md"><ProjectCard project={section.project} /></div> : null;
     case "servicesSection":
       return <ServiceGrid services={section.list ?? []} />;
     case "postsSection":
@@ -343,6 +344,8 @@ function Body({ section }: { section: Section }) {
 
 export function Sections({ sections, home }: { sections: Section[]; home?: boolean }) {
   return sections.map((section, i) => {
+    // A case-studies section with only hidden studies shows nothing, not even its heading.
+    if (section._type === "caseStudiesSection" && !(section.list ?? []).some((s) => s && !isHiddenCaseStudy(s.slug))) return null;
     const id = ("anchor" in section && section.anchor) || undefined;
     if (section._type === "heroSection") {
       return <section key={section._key} id={id} data-hero className="wrap relative isolate pt-12 pb-10"><Particles /><Hero section={section} home={home && i === 0} /></section>;
